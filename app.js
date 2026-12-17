@@ -73,24 +73,47 @@ function detail(id){
  add('이음이에게 물어보기',ask)
 }
 function ask(){
- show('이음이 민원 상담','필요한 내용을<br>말씀해 주세요','서류를 고르거나, 출력 없이 제출하는 방법과 방문할 곳을 알아볼 수 있습니다.',mascot('무엇을 도와드릴까요?')+'<div class="sub">시연할 질문을 선택하세요.</div><div class="list"></div>',1)
- for(const [q,view] of [['회사에 낼 주민등록 서류가 필요해요',clarify],['등본을 출력하지 않고 제출할 수 있나요?',digital],['주거급여를 여기서 신청할 수 있나요?',visit]])add(q+arrow,view,'',$('.list'))
- panel.insertAdjacentHTML('beforeend','<form class="row"><input required maxlength="300" aria-label="질문" placeholder="'+(live?'앱에 질문 전송 · 개인정보 입력 금지':'예시 검색 · 등본, 전자 제출, 주거급여')+'"><button class="primary">질문하기</button></form>')
+ show('이음이 민원 상담','서류 이름 대신<br>상황을 들려주세요','어디에 제출하는지, 어떤 정보가 필요한지 적어 주세요. 더 필요한 정보가 있으면 이음이가 다시 물어봅니다.',
+  mascot('무엇을 도와드릴까요?')+
+  '<form class="question"><textarea aria-label="질문" aria-describedby="notice" maxlength="300" rows="2" placeholder="평소에 말하듯 편하게 적어 주세요."></textarea>'+
+  '<div class="row"><span id="notice" class="sub"></span><button class="primary" disabled>질문하기</button></div></form>'+
+  '<div class="examples"><b>이렇게 물어보세요</b><div>회사에 낼 주민등록 서류가 필요한데 뭘 떼야 해요?</div><div>등본을 종이로 뽑지 않고 보낼 수 있어요?</div><div>주거급여도 여기서 신청할 수 있나요?</div></div>',1)
+ const field=$('textarea'), submit=$('.question button'), notice=$('#notice')
+ const hint=live?'외부 AI로 전송됩니다. 개인정보는 빼 주세요.':'예시 답변 시연 · 개인정보는 입력하지 마세요.'
+ function edit(){
+  submit.disabled=!field.value.trim()
+  notice.textContent=hint
+ }
+ field.oninput=edit
+ field.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){
+   e.preventDefault()
+   if(!submit.disabled)submit.click()
+  }
+ }
  $('form').onsubmit=e=>{
   e.preventDefault()
-  const q=$('input').value.trim()
+  const q=field.value.trim()
   if(!q)return
   if(live)return go(()=>chat(q))
-  if(/주거급여|월세/.test(q))go(visit)
-  else if(/전자|출력|종이/.test(q))go(digital)
-  else if(/초본|이전 주소|개인/.test(q))go(()=>recommend(2))
-  else if(/등본|세대/.test(q))go(()=>recommend(1))
-  else if(/주민|회사/.test(q))go(clarify)
-  else $('.sub').textContent='예시 답변만 지원합니다. 아래 세 질문 중 하나를 골라 주세요.'
+  const text=q.replace(/\s/g,'')
+  if(/주거급여|월세지원/.test(text))go(visit)
+  else if(/등본|초본|주민등록/.test(text)&&/전자|모바일|온라인|종이없이|종이로.*않|출력.*(않|없이|안)|안(뽑|찍|출력)|뽑지않/.test(text))go(()=>digital(/초본/.test(text)?2:1))
+  else if(/등본/.test(text)&&/초본/.test(text))go(compare)
+  else if(/초본|(이전|예전|과거|전에살|살았던|옛날|옛)주소|주소(변동|이력|기록)|이사.*기록/.test(text))go(()=>recommend(2))
+  else if(/등본|세대(원|구성원|전체)/.test(text)&&!/법인|등기|제적|토지|임야/.test(text))go(()=>recommend(1))
+  else if(/주민등록|주민서류|주민증명/.test(text))go(()=>clarify(q))
+  else {
+   notice.textContent='시연 범위는 주민등록 서류·전자 제출·주거급여예요.'
+   field.focus()
+  }
  }
+ edit()
+ if(matchMedia('(pointer:fine)').matches)field.focus({preventScroll:true})
 }
-function clarify(){
- show('서류 찾기　 /　 추가 질문','한 번 더 물어<br>범위를 좁힙니다','“회사에 낼 서류”만으로는 등본과 초본을 구분하기 어려워요. 제출처가 요구한 정보를 확인합니다.',mascot('어떤 정보가 필요하세요?')+'<div class="box">회사에 낼 주민등록 서류가 필요해요.</div>',2)
+function clarify(q){
+ show('서류 찾기　 /　 추가 질문','한 번 더 물어<br>범위를 좁힙니다','제출처가 요청한 정보를 확인하면 등본과 초본 중 어떤 서류가 필요한지 알 수 있어요.',mascot('어떤 정보가 필요하세요?')+'<div class="box quote"></div>',2)
+ $('.quote').textContent=q
  add('세대 구성원 전체 정보',()=>recommend(1))
  add('나의 과거 주소 변동 내역',()=>recommend(2))
  add('잘 모르겠어요',compare)
@@ -111,7 +134,7 @@ function issue(id){
  add('본인 확인 생략하고 계속하기',()=>copies(id),'wide primary')
 }
 function copies(id){
- show('발급 절차　 /　 수량 선택','필요한 만큼만<br>선택합니다','중간에 궁금한 용어가 생기면 ‘잠깐 질문’을 열어 보세요. 선택한 수량은 그대로 남습니다.','<h2>'+services[id-1]+'</h2><div class="box">발급 수량을 선택하세요.<div class="row" style="margin-top:22px"><button id="minus" aria-label="한 통 줄이기">−</button><b id="count"></b><button id="plus" aria-label="한 통 늘리기">＋</button></div></div>',4)
+ show('발급 절차　 /　 수량 선택','필요한 만큼만<br>선택합니다','필요한 수량을 확인하고 모의 발급을 마칩니다. 실제로 종이가 출력되지는 않습니다.','<h2>'+services[id-1]+'</h2><div class="box">발급 수량을 선택하세요.<div class="row" style="margin-top:22px"><button id="minus" aria-label="한 통 줄이기">−</button><b id="count"></b><button id="plus" aria-label="한 통 늘리기">＋</button></div></div>',4)
  let n=1
  function update(){ $('#count').textContent=n+'통';$('#minus').disabled=n===1;$('#plus').disabled=n===5 }
  $('#minus').onclick=()=>{n--;update()}
@@ -151,36 +174,4 @@ async function chat(question){
   if(!job.signal.aborted||job.signal.reason==='timeout')panel.textContent='답변을 받지 못했습니다. 팀 이용 코드와 연결을 확인해 주세요.'
  }finally{clearTimeout(timer)}
 }
-const terms={
- '세대원이란?':'주민등록표에 같은 세대로 등록된 사람을 말해요. 가족관계와는 다를 수 있어요.',
- '등본과 초본의 차이':'등본은 한 세대의 정보, 초본은 개인의 주민등록 기록을 보여 줘요.',
- '주소 변동이란?':'이사 등으로 주민등록상 주소가 바뀐 기록이에요.',
- '전자문서지갑이란?':'전자증명서를 보관하고 제출 기관으로 보낼 수 있는 서비스예요.',
- '한 통이란?':'증명서 한 부를 뜻해요. 여러 장으로 구성돼도 한 부라면 한 통이에요.',
- '임대차계약서란?':'집을 빌려주는 사람과 빌리는 사람이 보증금과 임대료 등 조건을 정한 문서예요.'
-}
-const dialog=$('dialog')
-$('#quick').onclick=()=>{
- $('#topics').replaceChildren()
- $('#reply').textContent='궁금한 말을 골라 보세요. 닫으면 원래 화면으로 돌아갑니다.'
- for(const [term,explanation] of Object.entries(terms)){
-  const b=document.createElement('button')
-  b.textContent=term
-  b.onclick=()=>{
-   for(const item of $('#topics').children)item.setAttribute('aria-pressed',item===b)
-   $('#reply').textContent=explanation
-  }
-  $('#topics').append(b)
- }
- for(const el of [panel,$('.bottom')])el.inert=true
- dialog.show()
- $('#close').focus()
-}
-function closeHelp(){
- dialog.close()
- for(const el of [panel,$('.bottom')])el.inert=false
- $('#quick').focus()
-}
-$('#close').onclick=closeHelp
-dialog.onkeydown=e=>{if(e.key==='Escape')closeHelp()}
 go(start)
