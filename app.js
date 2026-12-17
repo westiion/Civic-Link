@@ -54,11 +54,11 @@ function add(text,next,cls='wide',parent=panel){
 }
 function start(){
  consultation.reset?.()
- show('민원 선택','무엇을<br>도와드릴까요?','서류 이름을 몰라도 괜찮아요.<br>이음이에게 상황을 설명하거나<br>민원 분야를 직접 선택해 주세요.','<div class="welcome"><div class="friend"></div><div class="directory"><h2>분야별 민원</h2><div class="grid"></div></div></div>')
+ show('민원 선택','무엇을<br>도와드릴까요?','서류 이름을 몰라도 괜찮아요.<br>이음이를 누르고 어디에 쓸지<br>평소 말투로 적어 보세요.','<div class="welcome"><div class="friend"></div><div class="directory"><h2>분야별 민원</h2><div class="grid"></div></div></div>')
  $('em').textContent='첫 화면'
- add('<img src="ieumi.png" alt="이음이">'+
-  '<span class="copy"><strong>어떤 서류가 필요하세요?</strong><span>이음이에게 필요한 일을 알려 주세요.</span></span>'+
-  '<span class="cta">이음이와 상담하기<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>',
+ add('<span class="speech"><strong>어디에 내실 건가요?</strong>필요한 서류를 찾아드릴게요.</span>'+
+  '<span class="character"><img src="ieumi.png" alt="이음이"><svg aria-hidden="true" viewBox="0 0 280 260"><path d="M39 48Q40 63 52 64Q40 65 39 80Q38 65 26 64Q38 63 39 48M238 24Q239 35 248 36Q239 37 238 48Q237 37 228 36Q237 35 238 24M253 169Q254 183 266 184Q254 185 253 199Q252 185 240 184Q252 183 253 169"/></svg></span>'+
+  '<span class="cta">필요한 서류 찾기<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>',
   consultation.open,'hero',$('.friend'))
  groups.forEach(([name,ids,path])=>add('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+path+'"/></svg>'+name+'<span aria-hidden="true">›</span>',()=>menu(name,ids),'',$('.grid')))
 }
