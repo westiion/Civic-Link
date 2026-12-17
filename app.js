@@ -428,7 +428,7 @@ const options={
 }
 function recommend(id){
  const name=services[id-1], {meaning,fields,uses}=descriptions[id-1]
- const caption=wallet(id)?'종이 서류는 발급하기를 선택하세요. 전자증명서를 제출하려면 QR 코드로 수취 기관을 확인하세요.':'서류의 내용과 용도를 확인한 후 발급하기를 선택하세요.'
+ const caption=wallet(id)?'종이 서류가 필요하면 발급하기를 선택하세요. QR 코드로는 전자증명서를 받는 기관을 검색할 수 있습니다.':'서류의 내용과 용도를 확인한 후 발급하기를 선택하세요.'
  show('서류 안내','필요한 서류가<br>맞는지 확인하세요',caption,
   '<div class="document">'+
    serviceHeading(name,link(urls[id-1],'발급 안내'))+
@@ -437,13 +437,19 @@ function recommend(id){
    '<div><dt>주요 용도</dt><dd>'+uses+'</dd></div></dl>'+
    '<div class="actions"></div></div>')
  add('발급하기',()=>issue(id),'primary',$('.actions'))
- if(wallet(id))add('QR 코드 <small>전자 발급 가능</small>',()=>digital(id),'',$('.actions'))
+ if(wallet(id))add('QR 코드 <small>전자 제출처 검색</small>',()=>digital(id),'',$('.actions'))
 }
 function digital(id){
  if(!wallet(id))return detail(id)
- const issuer=id>=11&&id<=16?'전자가족관계등록시스템':'정부24'
- show('전자 제출','출력 한 번을<br>줄이는 선택','QR 코드는 수취 기관 검색을 열어요. 증명서는 휴대폰에서 직접 발급하고 전송합니다.',
- serviceHeading('전자증명서로 제출하기')+'<div class="scan"><img class="qr" src="recipient.png" alt="전자증명서 수취 기관 검색 QR 코드"><div><b>'+services[id-1]+'</b><p>① QR로 제출처를 검색하고 해당 업무의 전자 제출 여부를 확인하세요.</p><p>② '+issuer+'에서 전자문서지갑으로 발급받으세요.</p><p>③ 지갑에서 제출처로 보내세요.</p>'+link(recipient,'수취 기관 검색')+'</div></div>',4)
+ const issuer=id>=11&&id<=16?'전자가족관계등록시스템':id>=22&&id<=29?'홈택스 등':'정부24 등'
+ show('전자 제출','전자증명서를<br>어디에 내시나요?', '휴대폰 카메라로 QR 코드를 스캔하면 정부 전자문서지갑의 제출가능기관 검색 화면이 열립니다.',
+  serviceHeading('전자증명서 제출 방법')+
+  '<div class="scan"><div class="scanTarget"><img class="qr" src="recipient.png" alt="전자문서지갑 제출가능기관 검색 QR 코드">'+
+  link(recipient,'제출가능기관 검색')+'</div>'+
+  '<ol><li><b>QR로 제출처 검색</b><p>스캔하면 전자증명서를 받는 기관을 검색할 수 있습니다. 해당 업무의 접수 여부는 기관에 확인하세요.</p></li>'+
+  '<li><b>내 전자문서지갑에 발급</b><p>'+issuer+'에서 <strong>'+services[id-1]+'</strong> 신청 시 수령 방법을 ‘전자문서지갑’으로 선택하세요.</p></li>'+
+  '<li><b>지갑에서 제출처로 전송</b><p>휴대폰에서 내 전자문서지갑을 열고 증명서를 선택한 뒤 ‘보내기’에서 제출처를 지정하세요.</p></li></ol></div>'+
+  '<div class="qrNotice">QR을 스캔해도 증명서가 자동으로 발급되거나 전송되지 않습니다.</div>')
 }
 let timer
 function resetDevice(){
@@ -460,8 +466,13 @@ function issue(id,resume){
 }
 function stage(s,i,title,desc,body){
  const steps=['본인 확인','항목 선택','수량 선택','결제','출력']
- const flow=steps.map((name,j)=>(j===0&&!needsID(s.id))||(j===3&&!s.unit)?'':'<span class="'+(j===i?'current':j<i?'past':'')+'">'+name+'</span>').join('')
- show('발급 절차　 /　 '+steps[i],title,desc,'<div class="steps">'+flow+'</div><h2 class="doc">'+s.name+'</h2>'+body,i)
+ const flow=steps.flatMap((name,j)=>{
+  if((j===0&&!needsID(s.id))||(j===3&&!s.unit))return []
+  const status=j===i?'aria-current="step"':j<i?'class="past"':''
+  return ['<li '+status+'><span>'+name+'</span></li>']
+ }).join('')
+ show('발급 절차　 /　 '+steps[i],title,desc,
+  '<section class="issuance"><ol class="steps" aria-label="발급 진행 단계">'+flow+'</ol><h2 class="doc">'+s.name+'</h2>'+body+'</section>')
  $('em').textContent='가상 기기 · 실제 결제 없음'
 }
 function identify(s){
@@ -469,7 +480,7 @@ function identify(s){
  '<div class="verify"><svg viewBox="0 0 64 64"><path d="M8 29a24 24 0 0 1 48 0M11 44c5-11-1-27 15-31s23 8 23 20q0 10 5 15M17 51c11-15-1-30 15-30 15 0 4 19 14 34M25 56c9-11 1-27 7-27s-2 17 6 29M55 34l2 5"/></svg><h2>오른손 엄지손가락을 대세요</h2><p>화면 아래의 지문 인식부 또는 확인 버튼을 누르세요.</p></div>')
  const device=$('article')
  device.dataset.stage='finger'
- const b=add('지문 확인',()=>selectFields(s),'primary wide')
+ const b=add('지문 확인',()=>selectFields(s),'primary wide',$('.issuance'))
  $('.finger').onclick=b.onclick=()=>{
   if(b.disabled)return
   b.disabled=true
@@ -482,6 +493,8 @@ function selectFields(s){
  '<div class="fields"></div>')
  options[s.id].forEach(([label,...values],i)=>{
   const row=document.createElement('div')
+  row.setAttribute('role','group')
+  row.setAttribute('aria-label',label)
   row.innerHTML='<b>'+label+'</b>'
   if(values.length>4){
    const select=document.createElement('select')
@@ -502,11 +515,17 @@ function selectFields(s){
   }
   $('.fields').append(row)
  })
- add('수량 선택',()=>copies(s),'primary wide')
+ add('수량 선택',()=>copies(s),'primary wide',$('.issuance'))
+}
+function selectionSummary(s){
+ return s.selected.map((value,i)=>options[s.id][i][0]+' '+value).join(' · ')
 }
 function copies(s){
  stage(s,2,'필요한 만큼만<br>선택합니다','제출처에서 요구한 수량을 확인하면 불필요한 출력을 줄일 수 있어요.',
- '<div class="box summary"><div>'+s.selected.join('　·　')+'</div><div class="row quantity"><button id="minus" aria-label="한 통 줄이기">−</button><b id="count"></b><button id="plus" aria-label="한 통 늘리기">＋</button></div><div class="row"><span>'+(s.unit?'1통 '+won(s.unit):'수수료')+'</span><b id="total"></b></div></div><div class="sub check">확인 사항　'+descriptions[s.id-1].tip+'</div>')
+ '<div class="summary"><div class="selected">'+selectionSummary(s)+'</div>'+
+ '<div class="row quantity"><span>발급 수량</span><div><button id="minus" aria-label="한 통 줄이기">−</button><b id="count" aria-live="polite"></b><button id="plus" aria-label="한 통 늘리기">＋</button></div></div>'+
+ '<div class="row cost"><span>발급 수수료'+(s.unit?' <small>1통 '+won(s.unit)+'</small>':'')+'</span><b id="total"></b></div></div>'+
+ '<div class="sub check"><b>확인 사항</b><span>'+descriptions[s.id-1].tip+'</span></div>')
  function update(){
   $('#count').textContent=s.count+'통'
   $('#minus').disabled=s.count===1
@@ -516,15 +535,19 @@ function copies(s){
  $('#minus').onclick=()=>{s.count--;update()}
  $('#plus').onclick=()=>{s.count++;update()}
  update()
- add(s.unit?'결제하기':'출력하기',()=>s.unit?pay(s):printDocs(s),'primary wide')
+ add(s.unit?'결제하기':'출력하기',()=>s.unit?pay(s):printDocs(s),'primary wide',$('.issuance'))
 }
 function pay(s){
- stage(s,3,'수수료를<br>확인하세요','가상 결제만 진행합니다. 카드 번호를 입력하거나 실제 돈을 넣지 마세요.',
- '<div class="box"><div>'+s.selected.join(' · ')+'</div><div class="row quantity"><span>'+won(s.unit)+' × '+s.count+'통</span><b>'+won(s.unit*s.count)+'</b></div><div class="sub">예시 금액 · 지역과 발급 조건에 따라 달라질 수 있어요.</div></div><div class="actions"></div>')
+ const amount=won(s.unit*s.count)
+ const symbol=method=>'<svg aria-hidden="true" viewBox="0 0 32 32"><path d="'+(method==='카드'?'M3 7h26v18H3z M3 13h26 M8 20h5':'M2 8h28v16H2z M6 16h1m18 0h1 M20 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0')+'"/></svg>'
+ stage(s,3,'결제 수단을<br>선택하세요','가상 결제만 진행합니다. 카드 번호를 입력하거나 실제 돈을 넣지 마세요.',
+  '<div class="payment"><div class="row"><span>결제 금액</span><b>'+amount+'</b></div>'+
+  '<div class="row sub"><span>'+selectionSummary(s)+'</span><span>'+won(s.unit)+' × '+s.count+'통</span></div></div>'+
+  '<p class="methodTitle">'+(s.id===8?'이 서류는 현금 결제만 가능합니다.':'결제 수단을 선택하세요.')+'</p><div class="actions methods"></div>')
  function confirm(method){
   stage(s,3,method+' 결제','결제 확인 후 자동으로 출력 단계로 넘어갑니다.',
-   '<div class="box"><b>'+won(s.unit*s.count)+'</b><p>'+(method==='카드'?'아래 카드 투입구 또는 결제 버튼을 눌러 주세요.':'아래 버튼으로 현금 투입을 진행하세요.')+'</p></div>')
-  const b=add(method==='카드'?'카드 결제 확인':'현금 투입',()=>printDocs(s),'primary wide')
+   '<div class="confirm">'+symbol(method)+'<h2>'+method+' 결제　'+amount+'</h2><p>'+(method==='카드'?'화면 아래 카드 투입구 또는 카드 결제 확인 버튼을 누르세요.':'현금 투입 버튼을 누르세요. 실제 돈은 넣지 마세요.')+'</p></div>')
+  const b=add(method==='카드'?'카드 결제 확인':'현금 투입',()=>printDocs(s),'primary wide',$('.issuance'))
   b.onclick=()=>{
    if(b.disabled)return
    b.disabled=true
@@ -537,12 +560,12 @@ function pay(s){
    $('.card').onclick=b.onclick
   }
  }
- if(s.id!==8)add('카드',()=>confirm('카드'),'primary',$('.actions'))
- add('현금',()=>confirm('현금'),'',$('.actions'))
+ if(s.id!==8)add(symbol('카드')+'카드',()=>confirm('카드'),'',$('.methods'))
+ add(symbol('현금')+'현금',()=>confirm('현금'),'',$('.methods'))
 }
 function printDocs(s){
  stage(s,4,'증명서가<br>나오고 있어요','화면 아래 증명서 나오는 곳을 확인하세요.',
- '<div class="box printing"><h2>출력 중입니다</h2><p>'+s.count+'통　·　'+(s.unit?won(s.unit*s.count):'무료')+'</p><progress aria-label="출력 중"></progress></div>')
+ '<div class="printing"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M13 16V5h22v11M12 34H5V16h38v18h-7M13 27h22v16H13z M34 21h2M19 33h10m-10 5h7"/></svg><h2>출력 중입니다</h2><p>'+s.count+'통　·　'+(s.unit?won(s.unit*s.count):'무료')+'</p><progress aria-label="출력 중"></progress></div>')
  $('#back').disabled=true
  $('article').dataset.stage='printing'
  $('.slot').textContent=s.name+'　'+s.count+'통'
@@ -550,8 +573,8 @@ function printDocs(s){
   $('article').dataset.stage='done'
   $('h1').innerHTML='서류를<br>챙겨 주세요'
   $('#caption').textContent='서류를 챙긴 뒤 처음으로 돌아가면 선택 내역이 지워집니다.'
-  $('.printing').innerHTML='<h2>출력 완료</h2><p>'+s.name+'　'+s.count+'통</p>아래에서 서류를 모두 가져가세요.'
-  const finish=add('서류 수령',start,'primary wide')
+  $('.printing').innerHTML='<svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 13-14"/></svg><h2>'+s.count+'통 출력 완료</h2><p>아래 증명서 나오는 곳에서 서류를 모두 가져가세요.</p>'
+  const finish=add('서류 수령',start,'primary wide',$('.issuance'))
   if(s.resume){
    $('#caption').textContent='서류 수령을 누르면 보던 신청 안내로 돌아갑니다.'
    finish.textContent='서류 수령 후 신청 안내로'

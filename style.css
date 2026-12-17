@@ -61,8 +61,6 @@ a{display:block;font-size:19px;margin-top:12px}
 .follow label{color:#244672;font-size:19px}
 .follow textarea{height:65px;line-height:30px;font-size:21px;padding:14px}
 .follow .row{margin:8px 0}
-.scan{background:var(--surface);border:1px solid #dfecef;border-radius:18px;padding:20px 24px;margin-top:12px;font-size:21px;line-height:1.5;word-break:keep-all}
-.scan b{color:var(--blue)}
 /* Shared heading and aligned document sections. Rows can grow for large text. */
 .serviceHeading{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:74px;border-bottom:1px solid #cbdce4}
 .serviceHeading h2{font-size:32px;letter-spacing:-1.1px;word-break:keep-all}
@@ -76,33 +74,11 @@ a{display:block;font-size:19px;margin-top:12px}
 .document dd{margin:0;font-weight:520}
 .document .actions{align-self:end;margin:20px 0 0;flex-wrap:wrap}
 .document .actions button{font-size:24px;min-height:72px}
-.scan{display:grid;grid-template-columns:260px 1fr;align-items:center;gap:22px}
-.scan .qr{width:260px;height:260px;object-fit:contain;aspect-ratio:1}
-.scan p{margin:12px 0;font-size:20px;line-height:1.45}
-.quantity{margin:22px 0}
 h1{word-break:keep-all}
 
 #screen:has(fieldset) .box p{margin:10px 0}
 .badge,.actions small{color:#115f84;background:#d8eff2;font-size:16px;white-space:nowrap;padding:4px 8px;border-radius:7px}
 .catalog button{font-size:19px;gap:6px;padding:7px 9px}
-.steps{display:flex;gap:7px;margin-bottom:16px}
-.steps span{flex:1;text-align:center;font-size:18px;background:var(--surface);color:#445b6c;border-radius:12px;padding:12px 2px;font-weight:bold}
-.steps .current,.fields [aria-pressed=true]{background:var(--blue);color:white;border-color:var(--blue)}
-.steps .past{background:#dff3f4;color:#115f84}
-.doc{font-size:27px}
-.fields,.verify,.printing{text-align:center}
-.fields{margin:18px 0}
-.fields>div{display:flex;align-items:center;gap:10px;margin-top:12px;padding:15px;background:var(--surface);border-radius:16px}
-.fields b{width:175px;text-align:left;font-size:21px}
-.fields button,.fields select{flex:1;font-size:20px;padding:10px}
-.fields select{border:2px solid #bdd5df;border-radius:10px;color:inherit}
-.verify{margin:17px auto 0}
-.verify svg{width:86px;height:86px;fill:none}
-.verify p{margin:8px 0}
-.summary{margin:10px 0;padding:12px 20px}
-.summary .quantity{margin:9px 0}
-.quantity button{font-size:28px;width:80px}
-.check{font-size:18px;word-break:keep-all}
 [data-stage=finger] .finger,[data-stage=card] .card{cursor:pointer;outline:5px solid #02bc99;box-shadow:0 0 23px #06cc93}
 .slot:not(.card){position:relative;overflow:hidden;height:62px}
 .slot:not(.card):empty{height:33px}
@@ -110,8 +86,6 @@ h1{word-break:keep-all}
 [data-stage=printing] .slot:not(.card){animation:feed 2.3s ease-out}
 @keyframes feed{from{clip-path:inset(0 0 95% 0)}to{clip-path:inset(0)}}
 progress{accent-color:var(--blue);width:90%}
-.scan p{margin:6px 0}
-.scan .qr{image-rendering:pixelated}
 @media(prefers-reduced-motion:reduce){[data-stage=printing] .slot:not(.card){animation:none}}
 .guide{display:flex;flex-direction:column;height:100%;gap:12px}
 .tabs{display:flex;gap:8px}
@@ -197,13 +171,7 @@ nav svg{color:var(--blue);width:28px;height:28px}
 .glass .primary:focus-visible{outline-color:#94ebe2}
 .list button{padding-inline:17px}
 .list .chev{color:#7195a5}
-.fields button,.quantity button{background:white;box-shadow:inset 0 0 0 1px #c8dee5}
-.fields select{background:white;border:1px solid #c2dde5}
-.fields button[aria-pressed=true]{background:var(--blue);box-shadow:none}
 .badge,.actions small{border-radius:20px;padding:4px 10px}
-.summary #total,.quantity b{color:var(--blue);font-weight:750}
-.verify,.printing{background:var(--surface);border-radius:20px;padding:22px}
-.verify svg{margin-bottom:6px}
 .guideBody{padding-right:3px}
 .paperRow button,.guideBlock button{background:#fff;color:var(--blue)}
 .document a,.scan a,.box a,.guideBlock a{text-underline-offset:4px;font-weight:650}
@@ -224,3 +192,64 @@ nav svg{color:var(--blue);width:28px;height:28px}
  main{width:960px;padding:0 17px}
  aside{display:none}
 }
+
+/* Electronic delivery */
+.scan{display:grid;grid-template-columns:274px 1fr;align-items:center;gap:28px;min-height:343px;word-break:keep-all}
+.scanTarget{display:grid;justify-items:center;padding:6px 0 12px;background:var(--surface);border-radius:20px}
+.scan .qr{width:252px;height:252px;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;margin-top:5px;border-radius:12px}
+.scan a{margin:10px 0 2px}
+.scan ol{list-style:none;counter-reset:delivery;margin:0;padding:0}
+.scan li{counter-increment:delivery;position:relative;padding-left:45px}
+.scan li+li{margin-top:13px}
+.scan li:before{content:counter(delivery);position:absolute;top:0;left:0;background:#e3f3f5;color:#086583;border-radius:50%;width:32px;line-height:32px;text-align:center;font-weight:720;font-size:18px}
+.scan b{font-size:22px;line-height:1.3}
+.scan p{font-size:19px;color:#40586a;margin:4px 0 0;line-height:1.4}
+.qrNotice{text-align:center;word-break:keep-all;color:#164d65;font-weight:620;background:#eaf6f6;padding:15px 10px;border-radius:14px;font-size:19px}
+
+/* Only show steps required for the chosen certificate. */
+.issuance{display:flex;flex-direction:column;min-height:100%;word-break:keep-all}
+.steps{display:flex;list-style:none;padding:0;margin:0 0 17px;align-items:center;min-height:62px}
+.steps li{display:flex;align-items:center;justify-content:center;flex:1;color:#627789;font-size:19px;font-weight:600;white-space:nowrap}
+.steps li:before,.steps li:after{content:"";flex:1;height:2px;background:#dce6ec}
+.steps li:first-child:before,.steps li:last-child:after{visibility:hidden}
+.steps span{display:flex;align-items:center;justify-content:center;gap:9px;padding:11px 13px;border-radius:30px;margin:0 5px}
+.steps span:before{content:"";height:10px;width:10px;border-radius:50%;background:#bdccd5}
+.steps .past{color:#266580}
+.steps .past span:before{height:17px;width:17px;box-sizing:border-box;background:#117e85;content:"\2713";font:700 12px/17px Arial,sans-serif;color:white;text-align:center}
+.steps .past:after,.steps .past+li:before{background:#88c8ca}
+.steps [aria-current] span{background:linear-gradient(110deg,#d7eeff,#d5f7ec);color:#064e71;font-weight:760;padding:12px 16px}
+.steps [aria-current] span:before{background:var(--blue);box-shadow:0 0 0 4px #0a829421;margin-right:3px;width:12px;height:12px}
+.doc{font-size:28px;line-height:1.28;border-bottom:1px solid #dce7ec;padding-bottom:16px}
+.issuance>.wide{margin-top:auto;min-height:66px;font-size:23px}
+.verify,.confirm,.printing{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:252px;text-align:center;flex:1;padding:16px 0}
+.issuance :is(.verify,.confirm,.printing) svg{width:86px;height:86px;padding:13px;border-radius:50%;background:linear-gradient(135deg,#e5f5ff,#ddf8ef);fill:none;stroke:var(--blue);stroke-width:2.3;margin-bottom:13px}
+.verify h2,.printing h2,.confirm h2{font-size:28px}
+.verify p,.printing p,.confirm p{margin:9px 0;color:#486274;line-height:1.45}
+.printing progress{width:48%;height:12px}
+[data-stage=done] .printing svg{stroke:#087660}
+.fields{margin:12px 0 20px}
+.fields>div{display:flex;align-items:center;gap:10px;padding:16px 0}
+.fields>div+div{border-top:1px solid #e4edf1}
+.fields b{width:158px;font-size:21px}
+.fields button,.fields select{flex:1;font-size:20px;padding:9px 8px;min-height:57px}
+.fields select{border-radius:12px;border:1px solid #bed3df;color:inherit;background:var(--surface)}
+.fields [aria-pressed=true]{color:#075677;background:#e2f5f4;box-shadow:inset 0 0 0 2px #12828d;gap:7px}
+.fields [aria-pressed=true]:before{content:"";width:11px;height:6px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg);flex:none}
+.summary{padding:15px 0}
+.selected,.payment .sub{color:#4b6474;font-size:19px}
+.quantity{margin:16px 0 12px}
+.quantity>div{display:flex;gap:8px;align-items:center}
+.quantity button{width:58px;height:58px;padding:0;font-size:31px;line-height:1;color:#145f7c;border-radius:50%;background:#eaf4f7}
+.quantity b{min-width:94px;text-align:center;font-size:31px}
+.cost,.payment{padding:18px 22px;background:var(--surface);border-radius:17px}
+.cost small{color:#486274;margin-left:8px}
+.cost b,.payment b{font-size:27px;color:#096481}
+.check{display:flex;gap:14px;font-size:18px;line-height:1.45;margin:0 0 14px}
+.check b{flex:none}
+.payment{margin-top:24px}
+.payment .sub{margin-top:8px}
+.payment .sub span:last-child{flex:none}
+.methodTitle{margin:28px 0 10px;font-weight:650}
+.methods{margin:0}
+.methods button{min-height:94px;background:#eef7fa;color:#105878;font-size:24px}
+.methods svg{width:36px;height:36px;fill:none}
