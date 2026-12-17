@@ -63,16 +63,18 @@ a{display:block;font-size:19px;margin-top:12px}
 .follow .row{margin:8px 0}
 .scan{background:var(--surface);border:1px solid #dfecef;border-radius:18px;padding:20px 24px;margin-top:12px;font-size:21px;line-height:1.5;word-break:keep-all}
 .scan b{color:var(--blue)}
-.document{display:flex;flex-direction:column;min-height:100%;word-break:keep-all}
-.document h2{font-size:32px;letter-spacing:-1.1px}
-.document a{margin:0;padding:14px 0 14px 12px;flex:none}
-.document p{text-wrap:balance;margin:15px 0 20px;font-size:24px;line-height:1.52;letter-spacing:-.45px;color:#203f55}
-.document dl{margin:0 0 20px;border-radius:18px;background:var(--surface);padding:0 22px}
-.document dl div{display:grid;grid-template-columns:142px 1fr;align-items:baseline;gap:12px;padding:19px 0;line-height:1.45}
+/* Shared heading and aligned document sections. Rows can grow for large text. */
+.serviceHeading{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:74px;border-bottom:1px solid #cbdce4}
+.serviceHeading h2{font-size:32px;letter-spacing:-1.1px;word-break:keep-all}
+.serviceHeading a{margin:0;padding:14px 0 14px 12px;flex:none}
+.document{display:grid;min-height:100%;grid-template-rows:auto minmax(140px,auto) auto 1fr;word-break:keep-all}
+.document p{text-wrap:balance;margin:0;padding:32px 0 12px;font-size:24px;line-height:1.52;letter-spacing:-.45px;color:#203f55}
+.document dl{margin:0;border-radius:16px;background:var(--surface);padding:0 24px}
+.document dl div{display:grid;grid-template-columns:144px 1fr;align-items:center;gap:12px;min-height:84px;padding:10px 0;line-height:1.45}
 .document dl div+div{border-top:1px solid #d6e5ec}
 .document dt{font-weight:720;color:#115f84}
 .document dd{margin:0;font-weight:520}
-.document .actions{margin:auto 0 0;flex-wrap:wrap}
+.document .actions{align-self:end;margin:20px 0 0;flex-wrap:wrap}
 .document .actions button{font-size:24px;min-height:72px}
 .scan{display:grid;grid-template-columns:260px 1fr;align-items:center;gap:22px}
 .scan .qr{width:260px;height:260px;object-fit:contain;aspect-ratio:1}

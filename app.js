@@ -62,8 +62,11 @@ function start(){
   consultation.open,'hero',$('.friend'))
  groups.forEach(([name,ids,path])=>add('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+path+'"/></svg>'+name+'<span aria-hidden="true">›</span>',()=>menu(name,ids),'',$('.grid')))
 }
+function serviceHeading(title,action=''){
+ return '<div class="serviceHeading"><h2>'+title+'</h2>'+action+'</div>'
+}
 function menu(name,ids){
- show('민원 목록',name+'<br>업무를 고릅니다','증명서와 신청 업무를 구분해 필요한 절차를 안내합니다.','<h2>'+name+'</h2><div class="list"></div>',1)
+ show('민원 목록',name+'<br>업무를 고릅니다','증명서와 신청 업무를 구분해 필요한 절차를 안내합니다.',serviceHeading(name)+'<div class="list"></div>',1)
  if(ids.length>5) $(".list").classList.add("catalog")
  ids.forEach(id=>add(services[id-1]+(wallet(id)?'<small class="badge">전자 발급</small>':id>36?'<small class="badge">신청 안내</small>':'')+arrow,()=>detail(id),'',$('.list')))
 }
@@ -376,7 +379,7 @@ function clarify(q){
  bindQuestion(q)
 }
 function compare(){
- show('서류 비교','세대 전체인가요,<br>개인 기록인가요?','두 서류 모두 주소가 표시될 수 있어요. 제출처에서 요청한 대상과 기간을 먼저 확인하세요.',mascot('등본과 초본의 차이')+'<div class="box">등본은 한 세대에 누가 함께 등록돼 있는지, 초본은 한 사람의 주소가 어떻게 바뀌었는지 확인할 때 유용해요.</div>',2)
+ show('서류 비교','세대 전체인가요,<br>개인 기록인가요?','두 서류 모두 주소가 표시될 수 있어요. 제출처에서 요청한 대상과 기간을 먼저 확인하세요.',serviceHeading('등본과 초본의 차이')+'<div class="box">등본은 한 세대에 누가 함께 등록돼 있는지, 초본은 한 사람의 주소가 어떻게 바뀌었는지 확인할 때 유용해요.</div>',2)
  add('주민등록표 등본',()=>recommend(1))
  add('주민등록표 초본',()=>recommend(2))
 }
@@ -428,7 +431,7 @@ function recommend(id){
  const caption=wallet(id)?'종이 서류는 발급하기를 선택하세요. 전자증명서를 제출하려면 QR 코드로 수취 기관을 확인하세요.':'서류의 내용과 용도를 확인한 후 발급하기를 선택하세요.'
  show('서류 안내','필요한 서류가<br>맞는지 확인하세요',caption,
   '<div class="document">'+
-   '<div class="row"><img src="ieumi.png" alt="이음이"><h2>'+name+'</h2>'+link(urls[id-1],'발급 안내')+'</div>'+
+   serviceHeading(name,link(urls[id-1],'발급 안내'))+
    '<p>'+meaning.replaceAll('. ','.<br>')+'</p>'+
    '<dl><div><dt>주요 기재사항</dt><dd>'+fields+'</dd></div>'+
    '<div><dt>주요 용도</dt><dd>'+uses+'</dd></div></dl>'+
@@ -440,7 +443,7 @@ function digital(id){
  if(!wallet(id))return detail(id)
  const issuer=id>=11&&id<=16?'전자가족관계등록시스템':'정부24'
  show('전자 제출','출력 한 번을<br>줄이는 선택','QR 코드는 수취 기관 검색을 열어요. 증명서는 휴대폰에서 직접 발급하고 전송합니다.',
- mascot('전자증명서로 제출하기')+'<div class="scan"><img class="qr" src="recipient.png" alt="전자증명서 수취 기관 검색 QR 코드"><div><b>'+services[id-1]+'</b><p>① QR로 제출처를 검색하고 해당 업무의 전자 제출 여부를 확인하세요.</p><p>② '+issuer+'에서 전자문서지갑으로 발급받으세요.</p><p>③ 지갑에서 제출처로 보내세요.</p>'+link(recipient,'수취 기관 검색')+'</div></div>',4)
+ serviceHeading('전자증명서로 제출하기')+'<div class="scan"><img class="qr" src="recipient.png" alt="전자증명서 수취 기관 검색 QR 코드"><div><b>'+services[id-1]+'</b><p>① QR로 제출처를 검색하고 해당 업무의 전자 제출 여부를 확인하세요.</p><p>② '+issuer+'에서 전자문서지갑으로 발급받으세요.</p><p>③ 지갑에서 제출처로 보내세요.</p>'+link(recipient,'수취 기관 검색')+'</div></div>',4)
 }
 let timer
 function resetDevice(){
@@ -630,7 +633,7 @@ function visit(id,query=''){
    ['안내의 근거를<br>확인하세요','신청 서류는 기관 안내에서, 지원 절차는 관련 법 조문에서 확인할 수 있습니다.']
   ]
   const [title,caption]=heads[state.tab]
-  show('복지　 /　 '+tabs[state.tab],title,caption,'<div class="guide"><h2>'+graph.name+'</h2><div class="tabs"></div><section class="guideBody"></section></div>',state.tab+1)
+  show('복지　 /　 '+tabs[state.tab],title,caption,'<div class="guide">'+serviceHeading(graph.name)+'<div class="tabs"></div><section class="guideBody"></section></div>',state.tab+1)
   const body=$('.guideBody')
   tabs.forEach((name,i)=>{
    const b=document.createElement('button')
