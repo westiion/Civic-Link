@@ -1,0 +1,54 @@
+*{box-sizing:border-box}
+body{margin:0;background:#0a2034;color:white;font:22px "Malgun Gothic",sans-serif;overflow:hidden}
+main{width:1600px;height:900px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(var(--zoom,1));background:radial-gradient(ellipse at 75% 65%,#255769,transparent 62%);display:flex;padding:0 80px;justify-content:space-between}
+aside{width:510px;padding:65px 0;display:flex;flex-direction:column;justify-content:space-between}
+.brand{font:bold 38px Arial;display:flex;gap:15px;align-items:center}
+i{font:65px/40px Arial;color:#6df1cb}
+label{font-weight:bold;color:#76f5d2;letter-spacing:1px}
+h1{font-size:58px;line-height:1.31;letter-spacing:-3px;margin:24px 0}
+p{line-height:1.65;word-break:keep-all}
+#caption{color:#d0e1ed;font-size:26px;min-height:90px}
+small{color:#bcd0de;font-size:19px}
+#dots{display:flex;gap:9px;margin-top:46px}
+#dots span{background:#466073;width:57px;height:5px;border-radius:5px}
+#dots .on{background:#68ecc8}
+article{width:886px;margin-top:28px;border-radius:46px 46px 0 0;background:linear-gradient(98deg,#bcc9cf,#f9fcff 8%,#e0e8ee 85%,#a9b9c5);box-shadow:inset 0 4px 3px white,12px 9px #788e9d,0 30px 80px #061420aa;padding:0 32px;color:#142e45}
+header,footer,nav,.row,button{display:flex;align-items:center}
+header{justify-content:center;height:90px;font-size:36px;font-weight:900;letter-spacing:5px;position:relative}
+.led,.grill{position:absolute;left:24px;width:14px;height:14px;border-radius:50%;background:#23d7a6;box-shadow:0 0 0 5px #b3c6cc}
+.grill{left:auto;right:15px;width:82px;height:34px;background:radial-gradient(#627582 2px,transparent 3px) 0 0/10px 10px;box-shadow:none;border-radius:0}
+.glass{border:16px solid #152331;border-radius:30px;overflow:hidden;background:#f1f6fa;box-shadow:0 3px 4px white}
+nav{padding:0 28px;height:76px;background:white;border-bottom:1px solid #d8e1e6}
+nav span,em{color:#52677a}
+em{margin-left:auto;font: bold 17px "Malgun Gothic";margin-right:20px}
+button,input{font: bold 23px "Malgun Gothic";color:inherit;border:2px solid #d6e2eb;background:white;border-radius:16px;padding:18px 22px}
+button{cursor:pointer;justify-content:space-between;gap:12px}
+button:hover,button:focus-visible,.target{outline:4px solid #19b495;outline-offset:2px}
+#home{font-size:19px;padding:9px 16px}
+#screen{height:544px;padding:30px 36px;overflow:auto}
+h2{font-size:34px;letter-spacing:-1px;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid button{height:124px;justify-content:start;font-size:27px}
+svg{width:58px;height:58px;stroke:#087b71;fill:#dff8f1;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.primary{background:#006c61;color:white;border-color:transparent;justify-content:center}
+.wide{width:100%;margin-top:18px}
+.hero{background:linear-gradient(115deg,#005a56,#00796b);height:132px;justify-content:start;text-align:left;font-size:28px}
+.hero img{width:122px;align-self:end;margin-bottom:-18px}
+.hero small{display:block;color:#cdfff0;margin-top:6px}
+strong{margin-left:auto;font-size:35px}
+.row{gap:16px}
+.row img{width:80px}
+.row h2{margin:0}
+form{margin:24px 0}
+input{min-width:0;flex:1;font-weight:400}
+.box{background:white;border-radius:20px;padding:22px 26px;margin:18px 0;font-size:24px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
+.box b,a{color:#00685c}
+a{font-size:19px}
+.muted{font-size:19px;color:#465d73}
+footer{justify-content:space-around;padding:23px 0;font-weight:bold;text-align:center;font-size:18px}
+.slot,.finger{margin-top:15px;background:#192937;height:33px;width:365px;border:7px solid #738695;border-radius:10px;box-shadow:0 3px white,inset 0 6px #08121c}
+.card{width:130px;border-bottom-color:#05aa87}
+.finger{width:75px;height:64px;color:#5cecc4;font-size:38px;margin-top:6px}
+#touch{display:none;position:absolute;width:55px;height:55px;border-radius:50%;background:#ffc845ad;border:4px solid white;box-shadow:0 0 0 10px #ffbc3655;pointer-events:none;transform:translate(-50%,-50%)}
+@media(max-aspect-ratio:1/1){main{width:910px;padding:0 10px}aside{display:none}}
+#screen:has(.box) .wide{display:inline-flex;margin:0 10px 0 0;width:auto}.box{margin:12px 0;padding:16px 22px;word-break:keep-all}
