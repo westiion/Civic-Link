@@ -91,3 +91,33 @@ fieldset input{width:20px;height:20px;accent-color:#006c61}
 h1{word-break:keep-all}
 
 #screen:has(fieldset) .box p{margin:10px 0}
+.badge,.actions small{color:#006252;background:#e0f5ec;font-size:16px;white-space:nowrap;padding:4px 8px;border-radius:7px}
+.catalog button{font-size:19px;gap:6px;padding:7px 9px}
+.steps{display:flex;gap:7px;margin-bottom:16px}
+.steps span{flex:1;text-align:center;font-size:18px;background:#e2eaf1;color:#445b6c;border-radius:8px;padding:8px 2px;font-weight:bold}
+.steps .current,.fields [aria-pressed=true]{background:#006c61;color:white;border-color:#006c61}
+.steps .past{background:#d7eee9;color:#075953}
+.doc{font-size:27px}
+.fields,.verify,.printing{text-align:center}
+.fields{margin:18px 0}
+.fields>div{display:flex;align-items:center;gap:10px;margin-top:12px;padding:15px;background:#fff;border-radius:16px}
+.fields b{width:175px;text-align:left;font-size:21px}
+.fields button,.fields select{flex:1;font-size:20px;padding:10px}
+.fields select{border:2px solid #bdd5df;border-radius:10px;color:inherit}
+.verify{margin:17px auto 0}
+.verify svg{width:86px;height:86px;fill:none}
+.verify p{margin:8px 0}
+.summary{margin:10px 0;padding:12px 20px}
+.summary .quantity{margin:9px 0}
+.quantity button{font-size:28px;width:80px}
+.check{font-size:18px;word-break:keep-all}
+[data-stage=finger] .finger,[data-stage=card] .card{cursor:pointer;outline:5px solid #02bc99;box-shadow:0 0 23px #06cc93}
+.slot:not(.card){position:relative;overflow:hidden;height:62px}
+.slot:not(.card):empty{height:33px}
+[data-stage=printing] .slot:not(.card),[data-stage=done] .slot:not(.card){background:white;color:#142e45;line-height:46px;font-size:16px;border-width:6px;box-shadow:inset 0 6px 6px #0003}
+[data-stage=printing] .slot:not(.card){animation:feed 2.3s ease-out}
+@keyframes feed{from{clip-path:inset(0 0 95% 0)}to{clip-path:inset(0)}}
+progress{accent-color:#006c61;width:90%}
+.scan p{margin:6px 0}
+.scan .qr{image-rendering:pixelated}
+@media(prefers-reduced-motion:reduce){[data-stage=printing] .slot:not(.card){animation:none}}

@@ -29,6 +29,7 @@ function go(view){
  render()
 }
 function render(){
+ resetDevice()
  $('#back').disabled=$('#home').disabled=stack.length===1
  stack.at(-1)()
  panel.scrollTop=0
@@ -62,7 +63,7 @@ function start(){
 function menu(name,ids){
  show('민원 목록',name+'<br>업무를 고릅니다','증명서와 신청 업무를 구분해 필요한 절차를 안내합니다.','<h2>'+name+'</h2><div class="list"></div>',1)
  if(ids.length>5) $(".list").classList.add("catalog")
- ids.forEach(id=>add(services[id-1]+arrow,()=>detail(id),'',$('.list')))
+ ids.forEach(id=>add(services[id-1]+(wallet(id)?'<small class="badge">전자 발급</small>':id>36?'<small class="badge">신청 안내</small>':'')+arrow,()=>detail(id),'',$('.list')))
 }
 const urls=["https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13100000015", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13100000015", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13100000026", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13100000026", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=15000000013", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=15000000098", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=15000000012", "https://www.iros.go.kr/", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=15000000334", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=15000000334", "https://efamily.scourt.go.kr/", "https://efamily.scourt.go.kr/", "https://efamily.scourt.go.kr/", "https://efamily.scourt.go.kr/", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=12700000044", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=12700000044", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=14600000280", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=14600000273", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=10601000001", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13100000084", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13100000056", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=12100000016", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=12100000017", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=12100000019", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=12100000011", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=12100000018", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=12100000021", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=12100000331", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=12100000329", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13410000020", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13410000020", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13410000016", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13410000019", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13404000021", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13000000016", "https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13800000014"]
 const descriptions=[
@@ -277,7 +278,7 @@ function route(q,prior=''){
  const online=electronic(compact(prior+q))
  const id=match(t)
  if((/등본/.test(t)&&/초본/.test(t))||(/잘모르|모르겠/.test(t)&&!id&&/주민|주소|거주|이사/.test(prior)))return go(compare)
- if(id)return go(()=>online&&id<=36?digital(id):detail(id))
+ if(id)return go(()=>online&&wallet(id)?digital(id):detail(id))
  if(prior&&/전체|다같이|가족모두/.test(t)&&/주민|주소|거주|이사/.test(prior))return go(()=>online?digital(1):detail(1))
  if(prior&&/본인|개인|혼자|저만|나만|제것/.test(t)&&/주민|주소|거주|이사/.test(prior))return go(()=>online?digital(2):detail(2))
  const topic=groups.find(([name])=>t.includes(name.split('·')[0]))
@@ -344,50 +345,180 @@ function compare(){
 function link(url,title){
  return '<a target="_blank" rel="noopener" href="'+url+'">'+title+' ↗</a>'
 }
+// Electronic issuance and acceptance by a particular recipient are separate.
+// https://www.dpaper.kr/ewp/smm/docIssuInfo.do and court electronic certificates
+const wallet=id=>id>=1&&id<=35&&id!==8
+const needsID=id=>id<3||id>8
+// Reference amounts for the UI; not a billing service. https://www.seongnam.go.kr/cn020403
+const fee={3:500,4:500,5:1000,6:500,7:800,8:1000,9:300,10:300,11:500,12:500,13:500,14:500,15:500,16:300,20:800,36:1000}
+const won=value=>value.toLocaleString('ko-KR')+'원'
+const years=Array.from({length:10},(_,i)=>new Date().getFullYear()-i+'년')
+const privacy=['주민번호 뒷자리','비공개','공개']
+const year=['귀속 연도',...years]
+const period=['조회 기간','최근 1년','최근 3년','최근 5년']
+const school=['학교 구분','초등학교','중학교','고등학교']
+const family=['증명서 유형','일반','상세']
+const language=['발급 언어','국문','영문']
+const vehicle=['등록 이력','현재 유효 사항','말소 사항 포함']
+const options={
+ 1:[['세대 구성 정보','전체','세대주와의 관계만'],privacy],
+ 2:[['과거 주소 변동','전체 이력','최근 5년','미포함'],privacy],
+ 3:[['토지 이동 이력','현재 사항','연혁 포함'],['대지권등록부','제외','포함']],
+ 4:[['임야 이동 이력','현재 사항','연혁 포함']],
+ 5:[['도면 표시','컬러','흑백']],
+ 6:[['대장 구분','일반건축물','집합건축물'],['발급 범위','등본','초본']],
+ 7:[['기준 연도',...years]],
+ 8:[['부동산 종류','건물','토지','집합건물'],['등기 내역','현재 유효 사항','말소 사항 포함']],
+ 9:[vehicle,privacy],10:[['저당권 기록','유효 사항','말소 사항 포함'],privacy],
+ 11:[family,privacy],12:[family,privacy],13:[family,privacy],14:[family,privacy],
+ 15:[privacy],16:[privacy],
+ 17:[['제출 용도','복지 신청','요금 감면','기타'],privacy],
+ 18:[language,privacy],19:[['제출 용도','교육비 지원','복지 신청','기타'],privacy],
+ 20:[['과세 연도',...years],['세목','재산세','자동차세','주민세']],
+ 21:[['사용 목적','대금 수령','기타'],privacy],
+ 22:[language,privacy],23:[language,privacy],24:[language,privacy],
+ 25:[['사용 목적','대금 수령','기타'],language],
+ 26:[period,language],27:[year,language],28:[year,['과세 기간','전체','상반기','하반기']],29:[year,language],
+ 30:[school,language],31:[school,language],32:[['학교 구분','중학교','고등학교'],['성적 범위','전체 학년','1학년','2학년','3학년']],
+ 33:[school,['사용 목적','일반','입시 제출']],
+ 34:[['시험 구분','초졸','중졸','고졸'],language],
+ 35:[['군 복무 내역','기본 사항','복무 기록 포함'],privacy],
+ 36:[['농지 이용 이력','현재 사항','이력 포함']]
+}
 function recommend(id){
  const name=services[id-1], [meaning,use,tip]=descriptions[id-1]
- show('서류 안내','어디에 쓰는지<br>먼저 확인하세요','제출처에 맞는 서류와 항목을 확인하세요. 전자증명서를 받는 곳이라면 QR 코드로 수취 기관을 찾아볼 수 있어요.',
+ show('서류 안내','어디에 쓰는지<br>먼저 확인하세요',wallet(id)?'전자증명서 발급을 지원하는 서류예요. 제출처가 전자 제출을 받는지 QR 코드로 확인할 수 있어요.':'제출처가 요구한 항목을 확인하고 기기에서 발급 절차를 시작하세요.',
  mascot(name)+'<div class="info"><p>'+meaning+'</p><div><b>사용 예</b><span>'+use+'</span></div><div><b>발급 전</b><span>'+tip+'</span></div>'+link(urls[id-1],'발급 안내')+'</div><div class="actions"></div>',3)
  add('발급하기',()=>issue(id),'primary',$('.actions'))
- add('QR 코드',()=>digital(id),'',$('.actions'))
-}
-function issue(id){
- const name=services[id-1]
- show('발급 절차　 /　 준비','필요한 항목을<br>확인합니다','개인정보는 이 화면에 입력하지 않습니다. 본인 확인과 결제는 발급 기관의 절차에 따라 진행합니다.',
- '<h2>'+name+'</h2><div class="box"><b>발급 전에 확인하세요</b><p>'+descriptions[id-1][2]+'</p>기기와 서류에 따라 발급 조건이 다를 수 있어요.'+link(urls[id-1],'발급 조건 및 수수료 확인')+'</div>',4)
- if(id===2){
-  panel.insertAdjacentHTML('beforeend','<fieldset><legend>과거 주소 변동 사항</legend><label><input type="radio" name="history" value="포함" checked> 포함</label><label><input type="radio" name="history" value="미포함"> 미포함</label></fieldset>')
- }
- const next=add('수량 선택',()=>copies(id),'wide primary')
- if(id===2)next.onclick=()=>{
-  const history=$('input:checked').value
-  go(()=>copies(id,history))
- }
-}
-function copies(id,history=''){
- const name=services[id-1]
- show('발급 절차　 /　 수량 선택','필요한 만큼만<br>선택합니다','제출처마다 필요한 수량을 확인하면 불필요한 출력을 줄일 수 있어요.','<h2>'+name+'</h2><div class="box">발급 수량을 선택하세요.<div class="row quantity"><button id="minus" aria-label="한 통 줄이기">−</button><b id="count"></b><button id="plus" aria-label="한 통 늘리기">＋</button></div></div>',4)
- let n=1
- function update(){ $('#count').textContent=n+'통';$('#minus').disabled=n===1;$('#plus').disabled=n===99 }
- $('#minus').onclick=()=>{n--;update()}
- $('#plus').onclick=()=>{n++;update()}
- update()
- add('선택 확인',()=>show('발급 절차　 /　 확인','발급 기관에서<br>이어서 진행하세요','확인한 내용을 바탕으로 발급 기관에서 신청하세요. 선택한 정보는 외부로 전송되지 않습니다.',mascot('발급 내용 확인')+'<div class="box"><b>'+name+'　'+n+'통</b>'+(history?'<br>과거 주소 변동 사항　'+history:'')+'<p>아직 신청이나 결제가 진행되지 않았어요. 공식 안내에서 신청 방법을 확인하세요.</p>'+link(urls[id-1],'발급 기관으로 이동')+'</div>',4),'primary wide')
+ if(wallet(id))add('QR 코드 <small>전자 발급 가능</small>',()=>digital(id),'',$('.actions'))
 }
 function digital(id){
- show('전자 제출','출력 한 번을<br>줄이는 선택','제출처가 전자증명서를 받는다면 종이와 잉크를 아낄 수 있어요. 먼저 해당 업무에서 전자 제출을 받는지 확인하세요.',
- mascot('전자증명서로 제출하기')+'<div class="scan"><img class="qr" src="recipient.png" alt="전자증명서 수취 기관 검색 QR 코드"><div><b>'+services[id-1]+'</b><p>휴대폰으로 QR 코드를 읽고 제출할 기관을 검색하세요.</p><p>해당 서류를 전자문서지갑으로 받을 수 있다면 지갑에서 제출처로 보내세요.</p>'+link(recipient,'수취 기관 검색')+'</div></div>',4)
+ if(!wallet(id))return detail(id)
+ const issuer=id>=11&&id<=16?'전자가족관계등록시스템':'정부24'
+ show('전자 제출','출력 한 번을<br>줄이는 선택','QR 코드는 수취 기관 검색을 열어요. 증명서는 휴대폰에서 직접 발급하고 전송합니다.',
+ mascot('전자증명서로 제출하기')+'<div class="scan"><img class="qr" src="recipient.png" alt="전자증명서 수취 기관 검색 QR 코드"><div><b>'+services[id-1]+'</b><p>① QR로 제출처를 검색하고 해당 업무의 전자 제출 여부를 확인하세요.</p><p>② '+issuer+'에서 전자문서지갑으로 발급받으세요.</p><p>③ 지갑에서 제출처로 보내세요.</p>'+link(recipient,'수취 기관 검색')+'</div></div>',4)
 }
-function visit(id){
- const [where,tip,url]=[
- ['주소지 행정복지센터','가구 상황에 따라 필요한 소득·재산 관련 서류를 문의하세요.','https://www.bokjiro.go.kr/'],
- ['주민등록 주소지 행정복지센터','신분증과 임대차계약서 등 필요한 서류를 방문 전에 확인하세요. 주거급여 상담 1600-0777',welfare],
- ['시·군·구청 또는 보건복지상담센터 129','현재 겪고 있는 위기 상황을 설명하고 긴급 지원을 요청하세요.','https://www.129.go.kr/'],
- ['행정복지센터 또는 국민연금공단 지사','신분증과 연금을 받을 계좌 등 준비할 내용을 문의하세요.','https://basicpension.mohw.go.kr/']
- ][id-37]
- show('복지　 /　 신청 안내','방문 전에<br>준비하세요','신청할 곳과 준비할 사항을 미리 확인하면 같은 일로 다시 방문하는 수고를 줄일 수 있어요.',mascot(services[id-1])+'<div class="box"><b>신청·상담</b><p>'+where+'</p><b>미리 확인하세요</b><p>'+tip+'</p>'+link(url,'공식 안내')+'</div>',3)
+let timer
+function resetDevice(){
+ clearTimeout(timer)
+ document.querySelector('article').removeAttribute('data-stage')
+ $('.finger').onclick=null
+ $('.card').onclick=null
+ $('.slot').textContent=''
+}
+function issue(id){
+ const state={id,name:services[id-1],unit:fee[id]||0,count:1,selected:options[id].map(row=>row[1])}
+ if(needsID(id))identify(state)
+ else selectFields(state)
+}
+function stage(s,i,title,desc,body){
+ const steps=['본인 확인','항목 선택','수량 선택','결제','출력']
+ const flow=steps.map((name,j)=>(j===0&&!needsID(s.id))||(j===3&&!s.unit)?'':'<span class="'+(j===i?'current':j<i?'past':'')+'">'+name+'</span>').join('')
+ show('발급 절차　 /　 '+steps[i],title,desc,'<div class="steps">'+flow+'</div><h2 class="doc">'+s.name+'</h2>'+body,i)
+ $('em').textContent='가상 기기 · 실제 결제 없음'
+}
+function identify(s){
+ stage(s,0,'본인 확인부터<br>시작합니다','발급기 아래의 지문 인식부를 눌러 보세요. 실제 지문은 읽거나 저장하지 않습니다.',
+ '<div class="verify"><svg viewBox="0 0 64 64"><path d="M8 29a24 24 0 0 1 48 0M11 44c5-11-1-27 15-31s23 8 23 20q0 10 5 15M17 51c11-15-1-30 15-30 15 0 4 19 14 34M25 56c9-11 1-27 7-27s-2 17 6 29M55 34l2 5"/></svg><h2>오른손 엄지손가락을 대세요</h2><p>화면 아래의 지문 인식부 또는 확인 버튼을 누르세요.</p></div>')
+ const device=$('article')
+ device.dataset.stage='finger'
+ const b=add('지문 확인',()=>selectFields(s),'primary wide')
+ $('.finger').onclick=b.onclick=()=>{
+  if(b.disabled)return
+  b.disabled=true
+  b.textContent='확인 중…'
+  timer=setTimeout(()=>go(()=>selectFields(s)),850)
+ }
+}
+function selectFields(s){
+ stage(s,1,'필요한 정보만<br>선택하세요','제출처가 요구한 항목에 맞춰 표시 범위를 정합니다. 선택한 내용은 결제 전까지 바꿀 수 있어요.',
+ '<div class="fields"></div>')
+ options[s.id].forEach(([label,...values],i)=>{
+  const row=document.createElement('div')
+  row.innerHTML='<b>'+label+'</b>'
+  if(values.length>4){
+   const select=document.createElement('select')
+   select.setAttribute('aria-label',label)
+   values.forEach(v=>select.add(new Option(v,v)))
+   select.value=s.selected[i]
+   select.onchange=()=>s.selected[i]=select.value
+   row.append(select)
+  }else{
+   const buttons=values.map(v=>{
+    const b=document.createElement('button')
+    b.textContent=v
+    b.setAttribute('aria-pressed',s.selected[i]===v)
+    b.onclick=()=>{s.selected[i]=v;buttons.forEach(item=>item.setAttribute('aria-pressed',item===b))}
+    row.append(b)
+    return b
+   })
+  }
+  $('.fields').append(row)
+ })
+ add('수량 선택',()=>copies(s),'primary wide')
+}
+function copies(s){
+ stage(s,2,'필요한 만큼만<br>선택합니다','제출처에서 요구한 수량을 확인하면 불필요한 출력을 줄일 수 있어요.',
+ '<div class="box summary"><div>'+s.selected.join('　·　')+'</div><div class="row quantity"><button id="minus" aria-label="한 통 줄이기">−</button><b id="count"></b><button id="plus" aria-label="한 통 늘리기">＋</button></div><div class="row"><span>'+(s.unit?'1통 '+won(s.unit):'수수료')+'</span><b id="total"></b></div></div><div class="sub check">확인 사항　'+descriptions[s.id-1][2]+'</div>')
+ function update(){
+  $('#count').textContent=s.count+'통'
+  $('#minus').disabled=s.count===1
+  $('#plus').disabled=s.count===99
+  $('#total').textContent=s.unit?'합계 '+won(s.unit*s.count):'무료'
+ }
+ $('#minus').onclick=()=>{s.count--;update()}
+ $('#plus').onclick=()=>{s.count++;update()}
+ update()
+ add(s.unit?'결제하기':'출력하기',()=>s.unit?pay(s):printDocs(s),'primary wide')
+}
+function pay(s){
+ stage(s,3,'수수료를<br>확인하세요','가상 결제만 진행합니다. 카드 번호를 입력하거나 실제 돈을 넣지 마세요.',
+ '<div class="box"><div>'+s.selected.join(' · ')+'</div><div class="row quantity"><span>'+won(s.unit)+' × '+s.count+'통</span><b>'+won(s.unit*s.count)+'</b></div><div class="sub">예시 금액 · 지역과 발급 조건에 따라 달라질 수 있어요.</div></div><div class="actions"></div>')
+ function confirm(method){
+  stage(s,3,method+' 결제','결제 확인 후 자동으로 출력 단계로 넘어갑니다.',
+   '<div class="box"><b>'+won(s.unit*s.count)+'</b><p>'+(method==='카드'?'아래 카드 투입구 또는 결제 버튼을 눌러 주세요.':'아래 버튼으로 현금 투입을 진행하세요.')+'</p></div>')
+  const b=add(method==='카드'?'카드 결제 확인':'현금 투입',()=>printDocs(s),'primary wide')
+  b.onclick=()=>{
+   if(b.disabled)return
+   b.disabled=true
+   b.textContent='결제 처리 중…'
+   $('#back').disabled=true
+   timer=setTimeout(()=>go(()=>printDocs(s)),900)
+  }
+  if(method==='카드'){
+   $('article').dataset.stage='card'
+   $('.card').onclick=b.onclick
+  }
+ }
+ if(s.id!==8)add('카드',()=>confirm('카드'),'primary',$('.actions'))
+ add('현금',()=>confirm('현금'),'',$('.actions'))
+}
+function printDocs(s){
+ stage(s,4,'증명서가<br>나오고 있어요','화면 아래 증명서 나오는 곳을 확인하세요.',
+ '<div class="box printing"><h2>출력 중입니다</h2><p>'+s.count+'통　·　'+(s.unit?won(s.unit*s.count):'무료')+'</p><progress aria-label="출력 중"></progress></div>')
+ $('#back').disabled=true
+ $('article').dataset.stage='printing'
+ $('.slot').textContent=s.name+'　'+s.count+'통'
+ timer=setTimeout(()=>{
+  $('article').dataset.stage='done'
+  $('h1').innerHTML='서류를<br>챙겨 주세요'
+  $('#caption').textContent='서류를 챙긴 뒤 처음으로 돌아가면 선택 내역이 지워집니다.'
+  $('.printing').innerHTML='<h2>출력 완료</h2><p>'+s.name+'　'+s.count+'통</p>아래에서 서류를 모두 가져가세요.'
+  const finish=add('서류 수령',start,'primary wide')
+  finish.onclick=$('#home').onclick
+ },2300)
 }
 
+function visit(id){
+ const [where,tip,next,url]=[
+ ['거주지 읍·면·동 행정복지센터','가구 상황과 소득·재산 관련 자료를 문의하세요.','가구 상황을 조사한 뒤 보장 여부와 급여 내용을 알려 줍니다.','https://www.mohw.go.kr/menu.es?mid=a10708010200'],
+ ['주민등록 주소지 행정복지센터 · 상담 1600-0777','신분증과 임대차계약서 등 필요한 서류를 확인하세요.','소득·재산과 주거 상황을 조사한 뒤 결과를 알려 줍니다.',welfare],
+ ['시·군·구청 또는 보건복지상담센터 129','서류 준비를 기다리지 말고 지금 겪는 위기와 필요한 도움을 먼저 말씀하세요.','담당자가 위기 상황을 확인하고 필요한 지원을 검토합니다.','https://www.mohw.go.kr/menu.es?mid=a10708010100'],
+ ['행정복지센터 · 국민연금공단 지사 · 복지로','신분증과 연금을 받을 계좌 등 준비할 내용을 문의하세요.','지자체가 소득과 재산 등을 조사한 뒤 지급 여부를 알려 줍니다.','https://www.nps.or.kr/comm/pop/getOHAH0015P1.do']
+ ][id-37]
+ show('복지　 /　 신청·상담',id===39?'도움이 급하면<br>바로 요청하세요':'신청부터 결과까지<br>안내합니다','이 업무는 지원을 신청하거나 요청하는 절차예요. 담당 기관이 상황을 확인한 뒤 지원 여부를 결정합니다.',mascot(services[id-1])+'<div class="info"><p>'+where+'</p><div><b>첫 단계</b><span>'+tip+'</span></div><div><b>그다음</b><span>'+next+'</span></div>'+link(url,'공식 안내')+'</div>',3)
+ if(id===40)panel.insertAdjacentHTML('beforeend',link('https://www.bokjiro.go.kr/','복지로에서 신청 방법 확인'))
+}
 async function chat(question){
  show('이음이 민원 상담','민원 자료를<br>확인합니다','기존 앱에서 검색한 내용과 출처를 보여 줍니다.',mascot('답변을 기다리고 있어요.'),2)
  const job=request=new AbortController()
