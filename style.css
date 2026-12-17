@@ -18,37 +18,53 @@ header{justify-content:center;height:90px;font-size:36px;font-weight:900;letter-
 .led,.grill{position:absolute;left:24px;width:14px;height:14px;border-radius:50%;background:#23d7a6;box-shadow:0 0 0 5px #b3c6cc}
 .grill{left:auto;right:15px;width:82px;height:34px;background:radial-gradient(#627582 2px,transparent 3px) 0 0/10px 10px;box-shadow:none;border-radius:0}
 .glass{border:16px solid #152331;border-radius:30px;overflow:hidden;background:#f1f6fa;box-shadow:0 3px 4px white}
-nav{padding:0 28px;height:76px;background:white;border-bottom:1px solid #d8e1e6}
-nav span,em{color:#52677a}
-em{margin-left:auto;font: bold 17px "Malgun Gothic";margin-right:20px}
-button,input{font: bold 23px "Malgun Gothic";color:inherit;border:2px solid #d6e2eb;background:white;border-radius:16px;padding:18px 22px}
-button{cursor:pointer;justify-content:space-between;gap:12px}
-button:hover,button:focus-visible,.target{outline:4px solid #19b495;outline-offset:2px}
-#home{font-size:19px;padding:9px 16px}
-#screen{height:544px;padding:30px 36px;overflow:auto}
-h2{font-size:34px;letter-spacing:-1px;margin:0 0 22px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.grid button{height:124px;justify-content:start;font-size:27px}
-svg{width:58px;height:58px;stroke:#087b71;fill:#dff8f1;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.primary{background:#006c61;color:white;border-color:transparent;justify-content:center}
-.wide{width:100%;margin-top:18px}
-.hero{background:linear-gradient(115deg,#005a56,#00796b);height:132px;justify-content:start;text-align:left;font-size:28px}
-.hero img{width:122px;align-self:end;margin-bottom:-18px}
-.hero small{display:block;color:#cdfff0;margin-top:6px}
-strong{margin-left:auto;font-size:35px}
-.row{gap:16px}
-.row img{width:80px}
-.row h2{margin:0}
-form{margin:24px 0}
-input{min-width:0;flex:1;font-weight:400}
-.box{background:white;border-radius:20px;padding:22px 26px;margin:18px 0;font-size:24px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}
-.box b,a{color:#00685c}
-a{font-size:19px}
-.muted{font-size:19px;color:#465d73}
 footer{justify-content:space-around;padding:23px 0;font-weight:bold;text-align:center;font-size:18px}
 .slot,.finger{margin-top:15px;background:#192937;height:33px;width:365px;border:7px solid #738695;border-radius:10px;box-shadow:0 3px white,inset 0 6px #08121c}
 .card{width:130px;border-bottom-color:#05aa87}
 .finger{width:75px;height:64px;color:#5cecc4;font-size:38px;margin-top:6px}
 #touch{display:none;position:absolute;width:55px;height:55px;border-radius:50%;background:#ffc845ad;border:4px solid white;box-shadow:0 0 0 10px #ffbc3655;pointer-events:none;transform:translate(-50%,-50%)}
+nav,.bottom,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav,.bottom{background:white;padding:0 26px;height:60px;border-bottom:1px solid #dae5ea}
+nav span,em,.sub{color:#51677a;font-size:19px;font-style:normal}
+.bottom{height:82px;border-top:1px solid #dae5ea}
+button,input{font:bold 22px "Malgun Gothic",sans-serif;color:inherit;background:white;padding:10px 17px;border:2px solid #d7e3ea;border-radius:14px;min-height:54px}
+button{cursor:pointer;gap:12px;justify-content:center;letter-spacing:-.7px;word-break:keep-all}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,button:active,input:focus-visible{outline:4px solid #19b495;outline-offset:1px}
+@media(hover:hover){button:enabled:hover{border-color:#009782;background-color:#e1f7f1;color:#005851}}
+#quick{color:#00685d;background:#e1f7f1;border-color:#c2eae1}
+#screen{height:478px;padding:16px 26px;overflow:auto;overscroll-behavior:contain}
+h2{font-size:30px;line-height:1.3;letter-spacing:-1px;margin:0}
+.primary,.hero{background:#006c61;color:white;border-color:transparent}
+.hero{width:100%;height:104px;justify-content:start;background:linear-gradient(108deg,#005650,#087e70);font-size:27px;text-align:left;padding:0 18px}
+.hero img{height:100px}
+.hero small{display:block;font-size:19px;color:#d4fff4;margin-bottom:4px}
+.hero:hover small{color:inherit}
+.chev{font:32px Arial;margin-left:auto}
+.intro{margin:13px 0 10px;font-size:23px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}
+.grid button,.list button{min-height:51px;padding:6px 16px;justify-content:start;text-align:left}
+svg{width:33px;height:33px;flex:none;stroke:#087b71;fill:#def7ef;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.row img{height:74px}
+.row h2{flex:1}
+.list{display:grid;gap:12px;margin-top:16px}
+.list button{min-height:67px}
+.box{background:white;border:1px solid #dae4eb;border-radius:18px;padding:18px 22px;margin:15px 0;line-height:1.55;word-break:keep-all;white-space:pre-line}
+.box b,a{color:#00675c}
+a{display:block;font-size:19px;margin-top:12px}
+.wide{width:100%;margin-top:12px;min-height:61px}
+input{min-width:0;flex:1;font-weight:400}
+form{margin-top:16px}
+.qr{width:216px;border-radius:12px}
+dialog{color:#142e45;width:660px;background:#f1f6fa;border:0;border-radius:22px;padding:26px;box-shadow:0 8px 60px #06142055;position:fixed;inset:0;transform:scale(var(--zoom));max-width:none;max-height:none}
+dialog::backdrop{background:#03172999}
+#topics{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+#reply{background:white;margin:0;padding:18px;border-radius:12px}
+[aria-pressed=true]{background:#006c61;color:white}
 @media(max-aspect-ratio:1/1){main{width:910px;padding:0 10px}aside{display:none}}
-#screen:has(.box) .wide{display:inline-flex;margin:0 10px 0 0;width:auto}.box{margin:12px 0;padding:16px 22px;word-break:keep-all}
+@media(max-width:1100px) and (orientation:landscape){main{width:1400px;padding:0 30px}aside{width:425px}h1{font-size:48px}#caption{font-size:23px}}
+.intro{margin:10px 0 8px}
+.glass{position:relative}
+dialog{position:absolute;transform:none;box-shadow:0 0 0 1000px #03172999}
+.catalog{grid-template-columns:1fr 1fr}
+.catalog button{min-height:78px;font-size:21px}
