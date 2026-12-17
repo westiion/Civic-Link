@@ -55,9 +55,8 @@ function add(text,next,cls='wide',parent=panel){
  return b
 }
 function start(){
- show('민원 선택','서류 이름을<br>모른다면?','이음이에게 필요한 내용을 설명하세요. 서류 이름을 알면 아래 분야에서 바로 찾을 수 있습니다.','')
- add('<img src="ieumi.png" alt=""><span><small>어떤 서류가 필요한지 모르시나요?</small>이음이에게 물어보기</span>'+arrow,ask,'hero')
- panel.insertAdjacentHTML('beforeend','<h2 class="intro">민원 분야를 선택하세요</h2><div class="grid"></div>')
+ show('민원 선택','무엇을<br>도와드릴까요?','서류 이름이 떠오르지 않으면 이음이를 눌러 상황을 들려주세요. 필요한 업무를 아시면 오른쪽에서 바로 선택하세요.','<div class="welcome"><div class="friend"></div><div class="directory"><h2>민원 분야 선택</h2><div class="grid"></div></div></div>')
+ add('<span class="bubble">어떤 일을<br>보러 오셨어요?</span><img src="ieumi.png" alt="이음이"><span class="invite">저를 눌러 대화해요</span>',ask,'hero',$('.friend'))
  groups.forEach(([name,ids,path])=>add('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+path+'"/></svg>'+name,()=>menu(name,ids),'',$('.grid')))
 }
 function menu(name,ids){
@@ -276,6 +275,8 @@ const electronic=t=>/전자|모바일|온라인|종이없이|종이로.*않|출�
 function route(q,prior=''){
  const t=compact(q)
  const online=electronic(compact(prior+q))
+ const benefit=Object.keys(welfareGraph).find(key=>welfareGraph[key].aliases.some(alias=>t.includes(compact(alias))&&alias!=='생계지원'))
+ if(benefit)return go(()=>visit(Number(benefit),q))
  const id=match(t)
  if((/등본/.test(t)&&/초본/.test(t))||(/잘모르|모르겠/.test(t)&&!id&&/주민|주소|거주|이사/.test(prior)))return go(compare)
  if(id)return go(()=>online&&wallet(id)?digital(id):detail(id))
@@ -314,7 +315,7 @@ function ask(){
   mascot('무엇을 도와드릴까요?')+
   '<form class="question"><textarea aria-label="질문" aria-describedby="notice" maxlength="300" rows="2" placeholder="평소에 말하듯 편하게 적어 주세요."></textarea>'+
   '<div class="row"><span id="notice" class="sub"></span><button class="primary" disabled>질문하기</button></div></form>'+
-  '<div class="examples"><b>이렇게 물어보세요</b><div>회사에 낼 주민등록 서류가 필요한데 뭘 떼야 해요?</div><div>등본을 종이로 뽑지 않고 보낼 수 있어요?</div><div>주거급여도 여기서 신청할 수 있나요?</div></div>',1)
+  '<div class="examples"><b>이렇게 물어보세요</b><div>회사에 낼 주민등록 서류가 필요한데 뭘 떼야 해요?</div><div>등본을 종이로 뽑지 않고 보낼 수 있어요?</div><div>주거급여 신청할 때 가족관계증명서가 필요한가요?</div></div>',1)
  bindQuestion()
 }
 
@@ -406,8 +407,8 @@ function resetDevice(){
  $('.card').onclick=null
  $('.slot').textContent=''
 }
-function issue(id){
- const state={id,name:services[id-1],unit:fee[id]||0,count:1,selected:options[id].map(row=>row[1])}
+function issue(id,resume){
+ const state={id,resume,name:services[id-1],unit:fee[id]||0,count:1,selected:options[id].map(row=>row[1])}
  if(needsID(id))identify(state)
  else selectFields(state)
 }
@@ -505,19 +506,142 @@ function printDocs(s){
   $('#caption').textContent='서류를 챙긴 뒤 처음으로 돌아가면 선택 내역이 지워집니다.'
   $('.printing').innerHTML='<h2>출력 완료</h2><p>'+s.name+'　'+s.count+'통</p>아래에서 서류를 모두 가져가세요.'
   const finish=add('서류 수령',start,'primary wide')
-  finish.onclick=$('#home').onclick
+  if(s.resume){
+   $('#caption').textContent='서류 수령을 누르면 보던 신청 안내로 돌아갑니다.'
+   finish.textContent='서류 수령 후 신청 안내로'
+   finish.onclick=()=>s.resume(s.count)
+  }else finish.onclick=$('#home').onclick
  },2300)
 }
 
-function visit(id){
- const [where,tip,next,url]=[
- ['거주지 읍·면·동 행정복지센터','가구 상황과 소득·재산 관련 자료를 문의하세요.','가구 상황을 조사한 뒤 보장 여부와 급여 내용을 알려 줍니다.','https://www.mohw.go.kr/menu.es?mid=a10708010200'],
- ['주민등록 주소지 행정복지센터 · 상담 1600-0777','신분증과 임대차계약서 등 필요한 서류를 확인하세요.','소득·재산과 주거 상황을 조사한 뒤 결과를 알려 줍니다.',welfare],
- ['시·군·구청 또는 보건복지상담센터 129','서류 준비를 기다리지 말고 지금 겪는 위기와 필요한 도움을 먼저 말씀하세요.','담당자가 위기 상황을 확인하고 필요한 지원을 검토합니다.','https://www.mohw.go.kr/menu.es?mid=a10708010100'],
- ['행정복지센터 · 국민연금공단 지사 · 복지로','신분증과 연금을 받을 계좌 등 준비할 내용을 문의하세요.','지자체가 소득과 재산 등을 조사한 뒤 지급 여부를 알려 줍니다.','https://www.nps.or.kr/comm/pop/getOHAH0015P1.do']
- ][id-37]
- show('복지　 /　 신청·상담',id===39?'도움이 급하면<br>바로 요청하세요':'신청부터 결과까지<br>안내합니다','이 업무는 지원을 신청하거나 요청하는 절차예요. 담당 기관이 상황을 확인한 뒤 지원 여부를 결정합니다.',mascot(services[id-1])+'<div class="info"><p>'+where+'</p><div><b>첫 단계</b><span>'+tip+'</span></div><div><b>그다음</b><span>'+next+'</span></div>'+link(url,'공식 안내')+'</div>',3)
- if(id===40)panel.insertAdjacentHTML('beforeend',link('https://www.bokjiro.go.kr/','복지로에서 신청 방법 확인'))
+// Guide-specific submission rules supplement the graph's legal references.
+// Each document number points to the same service as the main kiosk menu.
+const commonGuide='https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=14600000275'
+const commonChecks=[
+ ['담당자 조회','주민등록정보, 가족관계등록부, 휴·폐업 사실, 자동차등록원부, 토지·임야대장과 건물·토지 등기 정보 등'],
+ ['본인정보 제공 요구','본인 소득금액증명과 부가가치세 과세표준증명은 본인이 정보 제공을 요청해 확인할 수 있어요.']
+]
+const records=[
+ [11,'가족관계 전산 확인이 어려울 때'],[1,'세대 구성을 종이로 요청받은 경우'],
+ [27,'소득 자료를 별도로 요청받은 경우'],[28,'사업자의 과세표준 확인이 필요한 경우'],
+ [23,'휴업을 증명해야 할 때'],[24,'폐업을 증명해야 할 때'],
+ [9,'차량 등록 내역을 요청받은 경우'],[10,'차량 저당 내역을 요청받은 경우'],
+ [3,'토지 현황 확인이 필요한 경우'],[4,'임야 현황 확인이 필요한 경우'],
+ [6,'건축물 현황을 요청받은 경우'],[8,'토지·건물 등기 내용을 요청받은 경우']
+]
+const familyException=[15,'가족관계증명서로 부양의무자를 확인할 수 없을 때만']
+const guides={
+ 37:{
+  where:'거주지 읍·면·동 행정복지센터',
+  prepare:'사회보장급여 신청서, 소득·재산 신고서와 금융정보 제공 동의서를 준비하세요. 임대차계약서나 급여명세서 등은 상황에 따라 달라요.',
+  next:'가구 상황을 조사한 뒤 지원 여부와 내용을 알려 줍니다.',
+  shared:commonChecks,docs:[familyException,...records],
+  links:[['정부24 · 사회보장급여 신청 서류',commonGuide],['보건복지부 · 보장 절차','https://www.mohw.go.kr/menu.es?mid=a10708010200']]
+ },
+ 38:{
+  where:'주소지 행정복지센터 · 주거급여 상담 1600-0777',
+  prepare:'소득·재산 신고서와 금융정보 제공 동의서를 준비하세요. 임차 가구는 임대차계약서, 대리 신청은 위임장과 양쪽 신분 확인 서류도 확인하세요.',
+  next:'소득과 재산, 주거 상황을 조사한 뒤 결과를 알려 줍니다.',
+  shared:[['담당자 조회','가족관계등록 전산정보와 외국인등록사실증명(해당자)은 동의 후 전산 확인이 가능하면 따로 제출하지 않아도 돼요.'],['직접 준비','임대차계약서와 소득·재산 신고서는 이 조회로 대체되지 않아요.']],
+  docs:[[11,'가족관계 조회가 안 돼 증명서를 요청받은 경우'],familyException],
+  links:[['정부24 · 주거급여 제출 서류','https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=16130000040'],['마이홈 · 주거급여 안내',welfare]]
+ },
+ 39:{
+  where:'지금 바로 129 또는 시·군·구청에 요청하세요.',
+  prepare:'서류를 모으느라 요청을 미루지 마세요. 현재 겪는 위기와 필요한 도움을 먼저 말씀하세요.',
+  next:'담당자가 위기 상황을 확인하고 필요한 지원을 검토합니다.',
+  shared:[['지원 요청이 먼저예요','이 업무에서 공동이용으로 제출이 생략되는 개별 서류는 확인되지 않았어요. 담당자에게 조회 가능 여부를 먼저 물어보세요.']],
+  docs:[[23,'휴업으로 생계가 어려워 담당자가 확인을 요청한 경우'],[24,'폐업으로 생계가 어려워 담당자가 확인을 요청한 경우']],
+  links:[['보건복지부 · 긴급복지지원','https://www.mohw.go.kr/menu.es?mid=a10708010100'],['국가법령정보센터 · 위기사유','https://www.law.go.kr/admRulInfoP.do?admRulSeq=2100000280438']]
+ },
+ 40:{
+  where:'행정복지센터 · 국민연금공단 지사 · 복지로',
+  prepare:'신분증, 통장 사본, 소득·재산 신고서와 금융정보 제공 동의서를 준비하세요. 임대차계약서와 대리 신청 서류는 해당할 때 준비하세요.',
+  next:'지자체가 소득과 재산 등을 조사하고 지급 여부를 알려 줍니다.',
+  shared:[['소득·재산 확인 자료','기초연금 신청 시 전산으로 확인한 자료는 생략할 수 있어요. 소득·재산 신고서와 금융정보 제공 동의서는 별도로 준비하세요.'],...commonChecks],
+  docs:[...records.slice(2),...records.slice(0,2)],
+  links:[['정부24 · 기초연금 신청 서류','https://www.gov.kr/mw/AA020InfoCappView.do?CappBizCD=13520000048'],['정부24 · 사회보장급여 공동이용',commonGuide],['국민연금공단 · 접수와 결정','https://www.nps.or.kr/comm/pop/getOHAH0015P1.do'],['복지로','https://www.bokjiro.go.kr/']]
+ }
+}
+function visit(id,query=''){
+ const graph=welfareGraph[id],guide=guides[id]
+ const focus=guide.docs.find(([doc])=>compact(query).includes(compact(services[doc-1])))
+ const intent=compact(query)
+ let tab=0
+ if(/근거|법령|몇조/.test(intent))tab=3
+ else if(/공동이용|생략|전산|동의|제출안/.test(intent))tab=1
+ else if(focus?.[0]===15)tab=2
+ else if(focus&&/필요|제출/.test(intent)&&id!==39)tab=1
+ else if(focus||/서류발급/.test(intent))tab=2
+ const state={tab,received:new Map(),scroll:0}
+ const tabs=['신청 안내','공동이용','서류 발급','안내 근거']
+ const depth=stack.length
+ // Keep the original guide as the return target, including its tab and scroll position.
+ stack[depth-1]=draw
+ function draw(){
+  const urgent=id===39
+  const heads=[
+   [urgent?'서류보다 먼저<br>도움을 요청하세요':'신청부터 결과까지<br>확인하세요',urgent?'휴업이나 폐업을 증명할 서류가 없어도 먼저 129에 상담하세요.':'직접 준비할 자료를 확인하세요. 공동이용으로 조회되는 서류는 출력을 줄일 수 있어요.'],
+   ['출력 전에<br>조회 가능 여부를<br>확인하세요','기관에서 이미 확인할 수 있는 자료라면 종이를 아낄 수 있어요. 이 화면에서는 개인정보 조회나 동의 처리를 하지 않습니다.'],
+   ['요청받은 서류만<br>발급하세요','서류를 수령하면 이 목록으로 돌아옵니다. 이미 받은 서류는 수량과 함께 표시됩니다.'],
+   ['안내의 근거를<br>확인하세요','신청 서류는 기관 안내에서, 지원 절차는 관련 법 조문에서 확인할 수 있습니다.']
+  ]
+  const [title,caption]=heads[state.tab]
+  show('복지　 /　 '+tabs[state.tab],title,caption,'<div class="guide"><h2>'+graph.name+'</h2><div class="tabs"></div><section class="guideBody"></section></div>',state.tab+1)
+  const body=$('.guideBody')
+  tabs.forEach((name,i)=>{
+   const b=document.createElement('button')
+   b.textContent=name
+   b.setAttribute('aria-pressed',i===state.tab)
+   b.onclick=()=>{state.tab=i;state.scroll=0;draw()}
+   $('.tabs').append(b)
+  })
+  function block(label,text){
+   const item=document.createElement('div')
+   item.className='guideBlock'
+   item.innerHTML='<b>'+label+'</b><div>'+text+'</div>'
+   body.append(item)
+  }
+  if(state.tab===0){
+   block(urgent?'긴급 지원 요청':'신청·상담',guide.where)
+   block(urgent?'지금 할 일':'직접 준비',guide.prepare)
+   block('접수 후',guide.next)
+  }else if(state.tab===1){
+   if(!urgent)body.innerHTML='<div class="hint">동의 후 조회되면 제출 생략 · 미동의 또는 조회 실패 시 별도 제출이 필요할 수 있어요.</div>'
+   if(focus&&focus[0]===15)block('제적등본','가족관계증명서로 부양의무자를 확인할 수 없을 때만 필요한 자료예요. 접수처에 확인하세요.')
+   for(const pair of guide.shared)block(...pair)
+   if(id===37||id===40)body.insertAdjacentHTML('beforeend','<div class="sub">사회보장급여 공통 안내 중 예시입니다. 개인별 대상은 접수처에서 확인하세요.</div>')
+  }else if(state.tab===2){
+   body.innerHTML='<div class="hint">'+(urgent?'129에 먼저 상담하고 증빙을 요청받은 경우에만 발급하세요.':'필수 목록이 아닙니다. 전산 확인이 어렵거나 별도 제출을 요청받은 경우에만 발급하세요.')+'</div>'
+   const docs=focus?[focus,...guide.docs.filter(d=>d!==focus)]:guide.docs
+   for(const [doc,reason] of docs){
+    const row=document.createElement('div')
+    const count=state.received.get(doc)||0
+    row.className='paperRow'
+    row.innerHTML='<div><b>'+services[doc-1]+'</b>'+(count?'<span class="badge">✓ '+count+'통 수령</span>':'')+'<div>'+reason+'</div></div>'
+    const btn=document.createElement('button')
+    btn.className=count?'':'primary'
+    btn.textContent=count?'추가 발급':'발급하기'
+    btn.setAttribute('aria-label',services[doc-1]+' '+btn.textContent)
+    btn.onclick=()=>{
+     state.scroll=body.scrollTop
+     const resume=n=>{
+      state.received.set(doc,count+n)
+      stack.length=depth
+      render()
+     }
+     go(()=>issue(doc,resume))
+    }
+    row.append(btn)
+    body.append(row)
+   }
+  }else{
+   block('신청·서류 기준',guide.links.map(([label,url])=>link(url,label)).join(''))
+   block('관련 법령 · '+graph.refs[0].law,graph.refs.map(ref=>link('https://www.law.go.kr/법령/'+encodeURIComponent(ref.law)+'/'+ref.section,ref.title)).join(''))
+  }
+  body.scrollTop=state.scroll
+ }
+ draw()
 }
 async function chat(question){
  show('이음이 민원 상담','민원 자료를<br>확인합니다','기존 앱에서 검색한 내용과 출처를 보여 줍니다.',mascot('답변을 기다리고 있어요.'),2)
