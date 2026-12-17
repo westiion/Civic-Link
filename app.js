@@ -20,11 +20,10 @@ const groups=[
 ]
 const recipient='https://www.dpaper.kr/bbs/receptinsttinfo/BbsReceptInsttInfoList.do'
 const welfare='https://www.myhome.go.kr/hws/portal/cont/selectHousingBenefitView.do'
-const live=false // Enable only after the local Agent integration is ready.
+const consultation={open:ask,submit:route,notice:'개인정보는 입력하지 마세요.'}
 const stack=[]
-let request
 function go(view){
- request?.abort()
+ consultation.cancel?.()
  stack.push(view)
  render()
 }
@@ -34,13 +33,12 @@ function render(){
  stack.at(-1)()
  panel.scrollTop=0
 }
-$('#back').onclick=()=>{request?.abort();stack.pop();render()}
+$('#back').onclick=()=>{consultation.cancel?.();stack.pop();render()}
 $('#home').onclick=()=>{stack.length=0;go(start)}
-function show(step,title,caption,html,progress=0){
+function show(step,title,caption,html){
  $('#step').textContent=step
  $('h1').innerHTML=title
  $('#caption').innerHTML=caption
- $('#dots').innerHTML=Array.from({length:5},(_,i)=>'<span class="'+(i<=progress?'on':'')+'"></span>').join('')
  $('em').textContent=step
  panel.innerHTML=html
 }
@@ -55,9 +53,14 @@ function add(text,next,cls='wide',parent=panel){
  return b
 }
 function start(){
- show('민원 선택','무엇을<br>도와드릴까요?','서류 이름이 떠오르지 않으면 이음이를 눌러 상황을 들려주세요. 필요한 업무를 아시면 오른쪽에서 바로 선택하세요.','<div class="welcome"><div class="friend"></div><div class="directory"><h2>민원 분야 선택</h2><div class="grid"></div></div></div>')
- add('<span class="bubble">어떤 일을<br>보러 오셨어요?</span><img src="ieumi.png" alt="이음이"><span class="invite">저를 눌러 대화해요</span>',ask,'hero',$('.friend'))
- groups.forEach(([name,ids,path])=>add('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+path+'"/></svg>'+name,()=>menu(name,ids),'',$('.grid')))
+ consultation.reset?.()
+ show('민원 선택','무엇을<br>도와드릴까요?','서류 이름을 몰라도 괜찮아요.<br>이음이에게 상황을 설명하거나<br>민원 분야를 직접 선택해 주세요.','<div class="welcome"><div class="friend"></div><div class="directory"><h2>분야별 민원</h2><div class="grid"></div></div></div>')
+ $('em').textContent='첫 화면'
+ add('<img src="ieumi.png" alt="이음이">'+
+  '<span class="copy"><strong>어떤 서류가 필요하세요?</strong><span>이음이에게 필요한 일을 알려 주세요.</span></span>'+
+  '<span class="cta">이음이와 상담하기<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>',
+  consultation.open,'hero',$('.friend'))
+ groups.forEach(([name,ids,path])=>add('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+path+'"/></svg>'+name+'<span aria-hidden="true">›</span>',()=>menu(name,ids),'',$('.grid')))
 }
 function menu(name,ids){
  show('민원 목록',name+'<br>업무를 고릅니다','증명서와 신청 업무를 구분해 필요한 절차를 안내합니다.','<h2>'+name+'</h2><div class="list"></div>',1)
@@ -289,10 +292,9 @@ function route(q,prior=''){
 }
 function bindQuestion(prior=''){
  const field=$('textarea'), submit=$('form button'), notice=$('#notice')
- const hint=live&&!prior?'외부 AI로 전송됩니다. 개인정보는 빼 주세요.':'개인정보는 입력하지 마세요.'
  field.oninput=()=>{
   submit.disabled=!field.value.trim()
-  notice.textContent=hint
+  notice.textContent=consultation.notice
  }
  field.onkeydown=e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){
@@ -304,8 +306,7 @@ function bindQuestion(prior=''){
   e.preventDefault()
   const q=field.value.trim()
   if(!q)return
-  if(live&&!prior)return go(()=>chat(q))
-  route(q,prior)
+  consultation.submit(q,prior)
  }
  field.oninput()
  if(matchMedia('(pointer:fine)').matches&&!prior)field.focus({preventScroll:true})
@@ -643,29 +644,4 @@ function visit(id,query=''){
  }
  draw()
 }
-async function chat(question){
- show('이음이 민원 상담','민원 자료를<br>확인합니다','기존 앱에서 검색한 내용과 출처를 보여 줍니다.',mascot('답변을 기다리고 있어요.'),2)
- const job=request=new AbortController()
- const timer=setTimeout(()=>job.abort('timeout'),60000)
- try{
-  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question}),signal:job.signal})
-  const result=await response.json()
-  if(!response.ok||!result.answer)throw Error()
-  panel.innerHTML=mascot('이음이의 안내')+'<div class="box"></div>'
-  const box=$('.box')
-  box.textContent=result.answer
-  for(const s of [...result.sources||[],...result.laws||[]]){
-   if(!/^https:\/\//.test(s.url))continue
-   const a=document.createElement('a')
-   a.textContent=s.title
-   a.href=s.url
-   a.target='_blank'
-   a.rel='noopener'
-   box.append(a)
-  }
-  if(/등본|초본/.test(result.answer)&&/주민등록|세대원/.test(result.answer))add('주민등록 메뉴',()=>menu('주민등록',[1,2]))
- }catch{
-  if(!job.signal.aborted||job.signal.reason==='timeout')panel.textContent='답변을 받지 못했습니다. 팀 이용 코드와 연결을 확인해 주세요.'
- }finally{clearTimeout(timer)}
-}
-go(start)
+window.addEventListener('DOMContentLoaded',()=>go(start),{once:true})
