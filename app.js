@@ -43,7 +43,7 @@ function show(step,title,caption,html){
  panel.innerHTML=html
 }
 const arrow='<span class="chev">›</span>'
-const mascot=title=>'<div class="row"><img src="ieumi.png" alt="이음이"><h2>'+title+'</h2></div>'
+const mascot=title=>'<div class="row"><img src="ieumi.png?v=3eae54e0a8" alt="이음이"><h2>'+title+'</h2></div>'
 function add(text,next,cls='wide',parent=panel){
  const b=document.createElement('button')
  b.innerHTML=text
@@ -56,9 +56,8 @@ function start(){
  consultation.reset?.()
  show('민원 선택','무엇을<br>도와드릴까요?','서류 이름을 몰라도 괜찮아요.<br>이음이를 누르고 어디에 쓸지<br>평소 말투로 적어 보세요.','<div class="welcome"><div class="friend"></div><div class="directory"><h2>분야별 민원</h2><div class="grid"></div></div></div>')
  $('em').textContent='첫 화면'
- add('<span class="speech"><strong>어디에 내실 건가요?</strong>필요한 서류를 찾아드릴게요.</span>'+
-  '<span class="character"><img src="ieumi.png" alt="이음이"><svg aria-hidden="true" viewBox="0 0 280 260"><path d="M39 48Q40 63 52 64Q40 65 39 80Q38 65 26 64Q38 63 39 48M238 24Q239 35 248 36Q239 37 238 48Q237 37 228 36Q237 35 238 24M253 169Q254 183 266 184Q254 185 253 199Q252 185 240 184Q252 183 253 169"/></svg></span>'+
-  '<span class="cta">필요한 서류 찾기<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>',
+ add('<span class="character"><img src="ieumi.png?v=3eae54e0a8" alt="이음이" draggable="false"></span>'+
+  '<span class="cta">필요한 서류 찾기</span>',
   consultation.open,'hero',$('.friend'))
  groups.forEach(([name,ids,path])=>add('<svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+path+'"/></svg>'+name+'<span aria-hidden="true">›</span>',()=>menu(name,ids),'',$('.grid')))
 }
